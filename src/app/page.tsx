@@ -2,9 +2,9 @@ import React from "react";
 import Hero from "@/components/Hero";
 import ProductGrid from "@/components/ProductGrid";
 import HomeProductList from "@/components/HomeProductList";
-import WhyChooseUs from "@/components/WhyChooseUs";
-import KeyBenefits from "@/components/KeyBenefits";
-import Testimonials from "@/components/Testimonials";
+// import WhyChooseUs from "@/components/WhyChooseUs";
+// import KeyBenefits from "@/components/KeyBenefits";
+// import Testimonials from "@/components/Testimonials";
 
 export default function Home(): React.JSX.Element {
   return (
@@ -12,9 +12,9 @@ export default function Home(): React.JSX.Element {
       <Hero />
       <ProductGrid />
       <HomeProductList />
-      <WhyChooseUs />
-      <KeyBenefits />
-      <Testimonials />
+      {/* <WhyChooseUs /> */}
+      {/* <KeyBenefits /> */}
+      {/* <Testimonials /> */}
     </main>
   );
 }

@@ -1,138 +1,165 @@
-import React from "react";
+"use client";
+
+import React, { useState, useMemo, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import ShopNavbar from "@/components/shop/ShopNavbar";
 import ShopHeader from "@/components/shop/ShopHeader";
-import FilterBar from "@/components/shop/FilterBar";
-import ProductCard, { Product } from "@/components/shop/ProductCard";
+import FilterBar, { PriceRange } from "@/components/shop/FilterBar";
+import ActiveFilters from "@/components/shop/ActiveFilters";
+import ProductCard from "@/components/shop/ProductCard";
 import FeaturedBanner from "@/components/shop/FeaturedBanner";
+import Link from "next/link";
+import { ALL_PRODUCTS, Product } from "@/lib/products";
 
-// Data
-const ROW_1_PRODUCTS: Product[] = [
-  {
-    id: "p1",
-    name: "Organic kelp anti-ageing serum",
-    price: "$1,000 USD",
-    volume: "130 ml",
-    image: "/images/product_1.png",
-    badge: "Bestseller",
-    bgColor: "#D4B896"
-  },
-  {
-    id: "p2",
-    name: "Organic argan hair oil",
-    price: "$1,000 USD",
-    volume: "130 ml",
-    image: "/images/product_2.png",
-    bgColor: "#C9A97A"
-  },
-  {
-    id: "p3",
-    name: "Mandarin and coriander hand soap",
-    price: "$500 USD",
-    volume: "150 ml",
-    image: "/images/product_3.png",
-    bgColor: "#D9BE9F"
-  },
-  {
-    id: "p4",
-    name: "Sea kelp overnight mask",
-    price: "$500 USD",
-    volume: "150 ml",
-    image: "/images/product_4.png",
-    bgColor: "#C5A06E"
-  }
-];
+function ShopPageContent(): React.JSX.Element {
+  const searchParams = useSearchParams();
+  const urlCategory = searchParams.get("category");
 
-const ROW_2_PRODUCTS: Product[] = [
-  {
-    id: "p5",
-    name: "Vitamin E nourishing face cream",
-    price: "$850 USD",
-    volume: "50 ml",
-    image: "/images/product_5.png",
-    badge: "New",
-    bgColor: "#D4B896"
-  },
-  {
-    id: "p6",
-    name: "Rosehip hydrating facial mist",
-    price: "$450 USD",
-    volume: "100 ml",
-    image: "/images/product_6.png",
-    bgColor: "#C9A97A"
-  },
-  {
-    id: "p7",
-    name: "Jojoba and chamomile body oil",
-    price: "$680 USD",
-    volume: "200 ml",
-    image: "/images/product_7.png",
-    bgColor: "#D9BE9F"
-  },
-  {
-    id: "p8",
-    name: "Essential morning ritual set",
-    price: "$1,200 USD",
-    volume: "2 × 100 ml",
-    image: "/images/product_8.png",
-    badge: "Limited",
-    bgColor: "#C5A06E"
-  }
-];
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [priceRange, setPriceRange] = useState<PriceRange>({ min: null, max: null });
+  const [sortOption, setSortOption] = useState<string>("Featured");
 
-export default function ShopPage(): React.JSX.Element {
+  // Sync category state when URL changes
+  useEffect(() => {
+    if (urlCategory && ["Face", "Body", "Hair", "Sets", "All"].includes(urlCategory)) {
+      setActiveCategory(urlCategory);
+    }
+  }, [urlCategory]);
+
+  const isFiltering = activeCategory !== "All" || priceRange.min !== null || priceRange.max !== null;
+
+  const filteredProducts = useMemo(() => {
+    let result = [...ALL_PRODUCTS];
+
+    if (activeCategory !== "All") {
+      result = result.filter(p => p.category === activeCategory);
+    }
+
+    if (priceRange.min !== null) {
+      result = result.filter(p => p.numericPrice >= priceRange.min!);
+    }
+    
+    if (priceRange.max !== null) {
+      result = result.filter(p => p.numericPrice <= priceRange.max!);
+    }
+
+    if (sortOption === "PriceLowHigh") {
+      result.sort((a, b) => a.numericPrice - b.numericPrice);
+    } else if (sortOption === "PriceHighLow") {
+      result.sort((a, b) => b.numericPrice - a.numericPrice);
+    } else if (sortOption === "Newest") {
+      // Simulation of newest - push items with "New" badge to top
+      result.sort((a, b) => {
+        if (a.badge === "New" && b.badge !== "New") return -1;
+        if (a.badge !== "New" && b.badge === "New") return 1;
+        return 0;
+      });
+    }
+    // "Featured" keeps default array order unless filtered
+
+    return result;
+  }, [activeCategory, priceRange, sortOption]);
+
+  const handleClearAll = () => {
+    setActiveCategory("All");
+    setPriceRange({ min: null, max: null });
+  };
+
   return (
-    <main className="w-full min-h-screen bg-[#FAFAF8] relative">
+    <>
       <ShopNavbar />
       
       <div className="max-w-[1400px] mx-auto w-full">
         <ShopHeader />
-        <FilterBar />
         
-        {/* Grid Row 1 */}
-        <section className="px-6 md:px-[60px]">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {ROW_1_PRODUCTS.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
-            ))}
+        <FilterBar 
+          activeCategory={activeCategory}
+          setActiveCategory={setActiveCategory}
+          priceRange={priceRange}
+          setPriceRange={setPriceRange}
+          sortOption={sortOption}
+          setSortOption={setSortOption}
+        />
+
+        <ActiveFilters 
+          activeCategory={activeCategory}
+          priceRange={priceRange}
+          onClearCategory={() => setActiveCategory("All")}
+          onClearPrice={() => setPriceRange({ min: null, max: null })}
+          onClearAll={handleClearAll}
+        />
+
+        {isFiltering && (
+          <div className="px-6 md:px-[60px] pb-4 animate-fade-in">
+            <p className="font-sans text-[#6B6B6B] text-[12px] font-normal transition-all duration-200">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+            </p>
           </div>
-        </section>
+        )}
 
-        {/* Featured Banner */}
-        <div className="px-6 md:px-[60px]">
-          <FeaturedBanner />
-        </div>
-
-        {/* Grid Row 2 */}
-        <section className="px-6 md:px-[60px] pb-[80px]">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {ROW_2_PRODUCTS.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index + 4} />
-            ))}
+        {filteredProducts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center min-h-[400px] px-6 text-center animate-fade-in">
+            <h3 className="font-display text-[#1A1A1A] text-[28px] font-normal">
+              No products match your selection.
+            </h3>
+            <p className="font-sans text-[#4A4A4A] text-[14px] font-normal mt-3">
+              Try adjusting your filters or browse all products.
+            </p>
+            <button 
+              onClick={handleClearAll}
+              className="mt-6 font-sans text-[#1A1A1A] text-[14px] font-medium hover:underline focus:outline-none focus:ring-2 focus:ring-[#D4B896] px-2 py-1"
+            >
+              View all products
+            </button>
           </div>
-        </section>
-      </div>
+        ) : (
+          <>
+            {isFiltering ? (
+              <section className="px-6 md:px-[60px] pb-[80px]">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {filteredProducts.map((product, index) => (
+                    <ProductCard key={product.id} product={product} index={index} />
+                  ))}
+                </div>
+              </section>
+            ) : (
+              <>
+                <section className="px-6 md:px-[60px]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {filteredProducts.slice(0, 4).map((product, index) => (
+                      <ProductCard key={product.id} product={product} index={index} />
+                    ))}
+                  </div>
+                </section>
 
-      {/* Fixed Badges */}
-      <div className="fixed bottom-6 right-6 flex flex-col gap-2 items-end z-40 pointer-events-none">
-        <a
-          href="#"
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-[#1a1a1a] rounded-full shadow-sm hover:shadow-md transition-all duration-300 font-sans text-[11px] font-medium tracking-[1px] uppercase pointer-events-auto"
-        >
-          <svg className="w-3.5 h-3.5 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-          </svg>
-          <span>Framer Commerce</span>
-        </a>
-        <a
-          href="#"
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-[#1a1a1a] rounded-full shadow-sm hover:shadow-md transition-all duration-300 font-sans text-[11px] font-medium tracking-[1px] uppercase pointer-events-auto"
-        >
-          <svg className="w-3.5 h-3.5 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-          </svg>
-          <span>Made in Framer</span>
-        </a>
+                <div className="px-6 md:px-[60px]">
+                  <FeaturedBanner />
+                </div>
+
+                {filteredProducts.length > 4 && (
+                  <section className="px-6 md:px-[60px] pb-[80px]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {filteredProducts.slice(4).map((product, index) => (
+                        <ProductCard key={product.id} product={product} index={index + 4} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        )}
       </div>
+    </>
+  );
+}
+
+export default function ShopPage(): React.JSX.Element {
+  return (
+    <main className="w-full min-h-screen bg-[#FAFAF8] relative">
+      <Suspense fallback={<div className="min-h-screen bg-[#FAFAF8] w-full"></div>}>
+        <ShopPageContent />
+      </Suspense>
     </main>
   );
 }

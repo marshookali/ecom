@@ -1,76 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import ProductCard, { Product } from "@/components/shop/ProductCard";
+import ProductCard from "@/components/shop/ProductCard";
+import { ALL_PRODUCTS } from "@/lib/products";
 
-const LATEST_PRODUCTS: Product[] = [
-  {
-    id: "p1",
-    name: "Organic kelp anti-ageing serum",
-    price: "$1,000 USD",
-    volume: "130 ml",
-    image: "/images/product_1.png",
-    badge: "Bestseller",
-    bgColor: "#D4B896"
-  },
-  {
-    id: "p2",
-    name: "Organic argan hair oil",
-    price: "$1,000 USD",
-    volume: "130 ml",
-    image: "/images/product_2.png",
-    bgColor: "#C9A97A"
-  },
-  {
-    id: "p3",
-    name: "Mandarin and coriander hand soap",
-    price: "$500 USD",
-    volume: "150 ml",
-    image: "/images/product_3.png",
-    bgColor: "#D9BE9F"
-  },
-  {
-    id: "p4",
-    name: "Sea kelp overnight mask",
-    price: "$500 USD",
-    volume: "150 ml",
-    image: "/images/product_4.png",
-    bgColor: "#C5A06E"
-  },
-  {
-    id: "p5",
-    name: "Vitamin E nourishing face cream",
-    price: "$850 USD",
-    volume: "50 ml",
-    image: "/images/product_5.png",
-    badge: "New",
-    bgColor: "#D4B896"
-  },
-  {
-    id: "p6",
-    name: "Rosehip hydrating facial mist",
-    price: "$450 USD",
-    volume: "100 ml",
-    image: "/images/product_6.png",
-    bgColor: "#C9A97A"
-  },
-  {
-    id: "p7",
-    name: "Jojoba and chamomile body oil",
-    price: "$680 USD",
-    volume: "200 ml",
-    image: "/images/product_7.png",
-    bgColor: "#D9BE9F"
-  },
-  {
-    id: "p8",
-    name: "Essential morning ritual set",
-    price: "$1,200 USD",
-    volume: "2 × 100 ml",
-    image: "/images/product_8.png",
-    badge: "Limited",
-    bgColor: "#C5A06E"
-  }
-];
+// We'll just slice the first 8 for the latest products
+const LATEST_PRODUCTS = ALL_PRODUCTS.slice(0, 8);
 
 export default function HomeProductList(): React.JSX.Element {
   return (

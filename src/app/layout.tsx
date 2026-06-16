@@ -21,6 +21,8 @@ export const metadata: Metadata = {
 };
 
 import Footer from "@/components/Footer";
+import { CartProvider } from "@/lib/CartContext";
+import { AuthProvider } from "@/lib/AuthContext";
 
 export default function RootLayout({
   children,
@@ -33,10 +35,14 @@ export default function RootLayout({
       className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#1A0F0A] text-white font-sans overflow-x-hidden selection:bg-[#c9a96e] selection:text-[#1a1a1a]">
-        <div className="flex flex-col flex-1">
-          {children}
-        </div>
-        <Footer />
+        <AuthProvider>
+          <CartProvider>
+            <div className="flex flex-col flex-1">
+              {children}
+            </div>
+            <Footer />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );
