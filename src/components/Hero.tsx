@@ -1,0 +1,186 @@
+"use client";
+
+import React, { useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+export default function Hero(): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Parallax Scroll event fallback for browsers without native CSS Scroll-Driven Animations support.
+    const supportsScrollTimeline =
+      typeof window !== "undefined" &&
+      window.CSS &&
+      window.CSS.supports &&
+      window.CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+
+    if (supportsScrollTimeline) {
+      return;
+    }
+
+    const handleScroll = (): void => {
+      if (!containerRef.current || !bgRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      if (rect.top < windowHeight && rect.bottom > 0) {
+        const totalDuration = rect.height + windowHeight;
+        const currentProgress = windowHeight - rect.top;
+        const scrollPercent = Math.min(Math.max(currentProgress / totalDuration, 0), 1);
+        
+        // Translate from 0px to 60px and scale slightly
+        const translateY = scrollPercent * 60;
+        const scale = 1.02 + scrollPercent * 0.06;
+        bgRef.current.style.transform = `scale(${scale}) translateY(${translateY}px)`;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={containerRef}
+      className="relative w-full h-screen min-h-[650px] bg-[#1A0F0A] overflow-hidden parallax-container"
+      aria-label="SOJA Luxury Skincare Hero Banner"
+    >
+      {/* Background Image with subtle parallax */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none z-0">
+        {/* Soft vignette overlay to ensure readability */}
+        <div className="absolute inset-0 bg-gradient-to-tr from-[#1A0F0A]/90 via-[#1A0F0A]/40 to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/30 z-10 pointer-events-none" />
+        
+        <div
+          ref={bgRef}
+          className="absolute -top-[10%] left-0 w-full h-[120%] parallax-bg"
+        >
+          <Image
+            src="/images/hero_rocks.png"
+            alt="SOJA premium organic skincare tube resting on wet dark river stones with water flow and moody ambient lighting"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-[1.02] origin-bottom"
+          />
+        </div>
+      </div>
+
+      {/* Navigation Bar */}
+      <nav className="absolute top-0 left-0 w-full flex items-center justify-between z-20 py-8 px-6 md:px-[60px]">
+        {/* Left Logo */}
+        <div className="flex-1">
+          <Link
+            href="/"
+            className="font-display text-white text-2xl lg:text-3xl font-light tracking-[0.2em] hover:text-accent transition-colors duration-300 focus:outline-none focus:ring-1 focus:ring-accent rounded-sm"
+          >
+            SOJA
+          </Link>
+        </div>
+
+        {/* Center Links */}
+        <div className="flex-shrink-0 flex items-center justify-center gap-8">
+          <Link
+            href="/shop"
+            className="font-sans text-white text-[15px] font-bold uppercase tracking-wider hover:opacity-70 transition-opacity focus:outline-none"
+          >
+            SHOP
+          </Link>
+          <Link
+            href="/contact"
+            className="font-sans text-white text-[15px] font-bold uppercase tracking-wider hover:opacity-70 transition-opacity focus:outline-none hidden sm:block"
+          >
+            CONTACT
+          </Link>
+        </div>
+
+        {/* Right Side */}
+        <div className="flex-1 flex items-center justify-end gap-6 md:gap-8">
+          <button
+            type="button"
+            aria-label="Search"
+            className="flex items-center gap-2 text-white hover:opacity-70 transition-opacity focus:outline-none"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span className="font-sans text-white text-[15px] font-bold uppercase tracking-wider hidden md:block mt-0.5">SEARCH</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Cart"
+            className="text-white hover:opacity-70 transition-opacity focus:outline-none"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            aria-label="User account"
+            className="text-white hover:opacity-70 transition-opacity focus:outline-none"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      {/* Typography Block & Badges (Bottom-Right quadrant on desktop) */}
+      <div className="absolute inset-0 flex flex-col justify-end items-end z-15 p-6 md:p-12 lg:p-[60px] lg:pb-[80px]">
+        <div className="w-full max-w-[420px] md:max-w-[480px] lg:mr-[40px] xl:mr-[80px] text-right flex flex-col items-end gap-6 animate-fade-in">
+          
+          {/* Main Headline */}
+          <h1 className="font-display text-4xl sm:text-[2.75rem] lg:text-[3.25rem] font-light text-white leading-[1.1] tracking-wide text-shadow-sm">
+            Rituals of<br />
+            natural skincare
+          </h1>
+
+          {/* Paragraph */}
+          <p className="font-sans text-white/80 text-sm md:text-base max-w-[320px] leading-relaxed tracking-wide text-shadow-sm">
+            Experience the ritual of SOJA skincare. Our award-winning bioformulations are hand-crafted and balanced with ethically-sourced ingredients from our laboratory in Sweden.
+          </p>
+
+          {/* Badges Stack */}
+          <div className="flex flex-col gap-2 mt-4 items-end">
+            {/* Framer Commerce Badge */}
+            <a
+              href="#"
+              className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-[#1a1a1a] rounded-full shadow-sm hover:shadow-md hover:bg-white/95 transition-all duration-300 font-sans text-[11px] font-medium tracking-wide focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <svg className="w-3.5 h-3.5 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              </svg>
+              <span>Framer Commerce</span>
+            </a>
+
+            {/* Made in Framer Badge */}
+            <a
+              href="#"
+              className="inline-flex items-center gap-2 px-3 py-1.5 bg-white text-[#1a1a1a] rounded-full shadow-sm hover:shadow-md hover:bg-white/95 transition-all duration-300 font-sans text-[11px] font-medium tracking-wide focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <svg className="w-3.5 h-3.5 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+              </svg>
+              <span>Made in Framer</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
